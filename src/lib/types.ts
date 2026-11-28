@@ -104,6 +104,8 @@ export type BudgetItem = {
   amount: number;
   /** Local date, as YYYY-MM-DD. */
   date: string;
+  /** Not paid yet, like a bill coming up. It counts as spent only once it's ticked as paid. */
+  expected?: boolean;
   createdAt: string;
 };
 

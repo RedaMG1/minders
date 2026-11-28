@@ -11,7 +11,7 @@ import { TabBar } from "@/components/TabBar";
 import { dayKey, shortDate } from "@/lib/dates";
 import { formatMoney, isMonthKey, monthKey } from "@/lib/money";
 import { savingsIds } from "@/lib/savings";
-import { budgetItemsInMonth, categoryFamily, sumAmounts, useApp } from "@/lib/store";
+import { budgetItemsInMonth, categoryFamily, markBudgetItemPaid, paidItems, sumAmounts, useApp } from "@/lib/store";
 import type { AppState, BudgetCategory } from "@/lib/types";
 
 /** The share of a limit spent, as a bar width that never goes past the end. */
@@ -34,7 +34,10 @@ function CategoryScreen({ category, state, now, month }: { category: BudgetCateg
   const names = new Map(subcategories.map((item) => [item.id, item.name]));
 
   const items = budgetItemsInMonth(state.budgetItems, month, family);
-  const spent = sumAmounts(items);
+  // Expected items are listed, but count as spent only once ticked as paid.
+  const paid = paidItems(items);
+  const spent = sumAmounts(paid);
+  const due = sumAmounts(items.filter((item) => item.expected));
   const limit = category.monthlyLimit;
   const allItems = state.budgetItems.filter((item) => family.includes(item.categoryId)).length;
   const open = items.find((item) => item.id === openId);
@@ -87,7 +90,7 @@ function CategoryScreen({ category, state, now, month }: { category: BudgetCateg
             <p className="section-label">Subcategories</p>
             <div className="budget-list">
               {subcategories.map((sub) => {
-                const subSpent = sumAmounts(items.filter((item) => item.categoryId === sub.id));
+                const subSpent = sumAmounts(paid.filter((item) => item.categoryId === sub.id));
                 const subLimit = sub.monthlyLimit;
                 return (
                   <Link className={`budget-row sub-row t-${sub.color}`} href={`/budget/category?id=${sub.id}&month=${month}`} key={sub.id}>
@@ -129,22 +132,40 @@ function CategoryScreen({ category, state, now, month }: { category: BudgetCateg
           </p>
         ) : (
           <>
-            {items.map((item) => (
-              <button className="reminder budget-item" type="button" key={item.id} onClick={() => setOpenId(item.id)}>
-                <time dateTime={item.date}>{shortDate(new Date(`${item.date}T12:00`))}</time>
-                <div>
-                  <b>{item.label}</b>
-                  {names.has(item.categoryId) && <small className="item-sub">{names.get(item.categoryId)}</small>}
+            {items.map((item) => {
+              const line = (
+                <button className={item.expected ? "reminder budget-item expected" : "reminder budget-item"} type="button" key={item.id} onClick={() => setOpenId(item.id)}>
+                  <time dateTime={item.date}>{shortDate(new Date(`${item.date}T12:00`))}</time>
+                  <div>
+                    <b>{item.label}</b>
+                    {item.expected && <small className="tag expected-tag">Expected</small>}
+                    {names.has(item.categoryId) && <small className="item-sub">{names.get(item.categoryId)}</small>}
+                  </div>
+                  <span className="budget-amount">{formatMoney(item.amount)}</span>
+                </button>
+              );
+              // An expected item has a circle to tick once it's paid.
+              return item.expected ? (
+                <div className="budget-line" key={item.id}>
+                  <button className="pay-check" type="button" aria-label={`Mark ${item.label} paid`} onClick={() => markBudgetItemPaid(item.id)} />
+                  {line}
                 </div>
-                <span className="budget-amount">{formatMoney(item.amount)}</span>
-              </button>
-            ))}
+              ) : (
+                line
+              );
+            })}
             <div className="budget-sum">
               <span>
-                Total, {items.length} {items.length === 1 ? "item" : "items"}
+                Total, {paid.length} {paid.length === 1 ? "item" : "items"}
               </span>
               <b>{formatMoney(spent)}</b>
             </div>
+            {due > 0 && (
+              <div className="budget-sum budget-expected">
+                <span>Still to pay</span>
+                <b>{formatMoney(due)}</b>
+              </div>
+            )}
           </>
         )}
       </div>

@@ -520,6 +520,17 @@ export function saveBudgetItem(item: BudgetItem) {
   }));
 }
 
+/** Ticks an expected item as paid, so it counts as spent. It keeps its date and amount. */
+export function markBudgetItemPaid(id: string) {
+  commit((data) => ({
+    ...data,
+    budgetItems: data.budgetItems.map((item) => (item.id === id ? { ...item, expected: false } : item)),
+  }));
+}
+
+/** Items that count as spent: everything except what's still expected. */
+export const paidItems = (items: BudgetItem[]) => items.filter((item) => !item.expected);
+
 /**
  * Copies an item to the same day next month, in the same category. A day the next month doesn't have,
  * like the 31st, becomes its last day. Returns the copy.

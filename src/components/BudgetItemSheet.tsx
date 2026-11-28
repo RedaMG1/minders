@@ -25,6 +25,7 @@ export function BudgetItemSheet({ categoryId, categoryName, parentId, subcategor
   const [label, setLabel] = useState(item?.label ?? "");
   const [amount, setAmount] = useState(item ? centsToInput(item.amount) : "");
   const [date, setDate] = useState(item?.date ?? defaultDate);
+  const [expected, setExpected] = useState(Boolean(item?.expected));
   const [error, setError] = useState("");
 
   /** Saves what's in the sheet. Returns the saved item's id, or null when something needs fixing first. */
@@ -45,6 +46,7 @@ export function BudgetItemSheet({ categoryId, categoryName, parentId, subcategor
       label: label.trim() || subcategories.find((sub) => sub.id === placeId)?.name || categoryName,
       amount: cents,
       date,
+      expected,
       createdAt: item?.createdAt ?? new Date().toISOString(),
     });
     return id;
@@ -121,6 +123,14 @@ export function BudgetItemSheet({ categoryId, categoryName, parentId, subcategor
             setError("");
           }}
         />
+      </label>
+
+      <label className="setting share-setting">
+        <span>
+          <b>Expected</b>
+          <small>Not paid yet. It counts as spent once you tick it as paid.</small>
+        </span>
+        <input className="switch" type="checkbox" id="item-expected" checked={expected} onChange={(event) => setExpected(event.target.checked)} />
       </label>
 
       {error && (

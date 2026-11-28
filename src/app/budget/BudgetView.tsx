@@ -10,7 +10,7 @@ import { MonthSwitcher } from "@/components/MonthSwitcher";
 import { TabBar } from "@/components/TabBar";
 import { formatMoney, isMonthKey, monthKey, monthLabel } from "@/lib/money";
 import { splitSavings } from "@/lib/savings";
-import { budgetItemsInMonth, categoryFamily, sumAmounts, useApp } from "@/lib/store";
+import { budgetItemsInMonth, categoryFamily, paidItems, sumAmounts, useApp } from "@/lib/store";
 import type { BudgetCategory } from "@/lib/types";
 
 /** The share of a limit spent, as a bar width that never goes past the end. */
@@ -25,9 +25,13 @@ export function BudgetView() {
 
   const { state, now } = app;
   const month = isMonthKey(requested) ? requested : monthKey(now);
-  const items = budgetItemsInMonth(state.budgetItems, month);
+  // Expected items, like a bill not paid yet, count only once they're ticked as paid.
+  const monthItems = budgetItemsInMonth(state.budgetItems, month);
+  const items = paidItems(monthItems);
+  const waiting = monthItems.filter((item) => item.expected);
   // Savings are kept apart: they never count as spent, in the plan or in the stats.
-  const { saving, spendingCategories, spendingItems } = splitSavings(state.budgetCategories, state.budgetItems);
+  const { saving, spendingCategories, spendingItems } = splitSavings(state.budgetCategories, paidItems(state.budgetItems));
+  const expected = sumAmounts(waiting.filter((item) => !saving.has(item.categoryId)));
   const total = sumAmounts(items.filter((item) => !saving.has(item.categoryId)));
   const saved = sumAmounts(items.filter((item) => saving.has(item.categoryId)));
   // Subcategories are counted inside their category. One whose category is gone shows on its own.
@@ -46,6 +50,7 @@ export function BudgetView() {
     const subCount = family.length - 1;
     const mine = items.filter((item) => family.includes(item.categoryId));
     const spent = sumAmounts(mine);
+    const due = sumAmounts(waiting.filter((item) => family.includes(item.categoryId)));
     const limit = category.monthlyLimit;
     return (
       <Link className={`budget-row t-${category.color}`} href={`/budget/category?id=${category.id}&month=${month}`} key={category.id}>
@@ -76,6 +81,7 @@ export function BudgetView() {
               {subCount > 0 && ` · ${subCount} ${subCount === 1 ? "subcategory" : "subcategories"}`}
             </small>
           )}
+          {due > 0 && <small className="row-expected">{formatMoney(due)} expected</small>}
         </span>
       </Link>
     );
@@ -103,6 +109,7 @@ export function BudgetView() {
               </small>
             </>
           )}
+          {expected > 0 && <small className="total-expected">{formatMoney(expected)} still expected, not counted yet</small>}
         </div>
 
         {categories.length === 0 && (

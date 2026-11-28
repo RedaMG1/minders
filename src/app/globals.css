@@ -753,3 +753,16 @@ select.text-field { appearance: auto; }
 .task-check { display: grid; place-items: center; flex: none; margin: -9px; padding: 9px; cursor: pointer; }
 .task-row > .task { cursor: default; }
 .first-name { display: block; }
+
+/* Expected budget items: listed, but counted only once ticked as paid */
+.budget-line { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); }
+.budget-line .budget-item { flex: 1; min-width: 0; border-bottom: 0; }
+.pay-check { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: 0 -9px; padding: 0; border: 0; background: none; cursor: pointer; }
+.pay-check::before { content: ""; width: 26px; height: 26px; box-sizing: border-box; border: 2px solid var(--fg); border-radius: 50%; }
+.pay-check:hover::before { background: var(--check) center / 16px no-repeat; background-color: color-mix(in srgb, var(--accent-deep) 35%, transparent); border-color: var(--accent-deep); }
+.budget-item.expected .budget-amount { color: var(--ink-soft); }
+.expected-tag { display: block; width: fit-content; margin: 3px 0 0; padding: 1px 8px; border-radius: 10px; background: color-mix(in srgb, var(--sun) 16%, transparent); color: var(--ink); font-size: 12px; font-weight: 600; }
+.budget-expected { padding-top: 4px; }
+.budget-expected b { color: var(--ink-soft); }
+.total-expected { opacity: 0.85; }
+.row-expected { color: var(--ink-soft); }
