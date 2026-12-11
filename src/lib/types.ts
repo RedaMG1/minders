@@ -77,6 +77,8 @@ export type Task = {
   moduleId?: string;
   /** Highlighted as a must do, and kept at the top of its day. */
   mustDo?: boolean;
+  /** A step above must do: a stronger highlight, kept above must dos. Only ever set with mustDo. */
+  superImportant?: boolean;
   /** Paused: kept on its day but not counted as to do. Never true together with done. */
   onHold?: boolean;
   /** A time on the task's day, as HH:MM, when the phone gets a notification. Moves with the task. */

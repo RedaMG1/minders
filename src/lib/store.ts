@@ -446,12 +446,19 @@ export function setTaskTitle(id: string, title: string) {
 
 /** Puts a task on hold, which clears must do and first thing, or puts it back to do. */
 export function toggleOnHold(id: string) {
-  changeTask(id, (task) => (task.onHold ? { ...task, onHold: false } : { ...task, onHold: true, mustDo: false, first: false }));
+  changeTask(id, (task) => (task.onHold ? { ...task, onHold: false } : { ...task, onHold: true, mustDo: false, superImportant: false, first: false }));
 }
 
 /** Marks a task as a must do, or clears it. */
-export function toggleMustDo(id: string) {
-  changeTask(id, (task) => ({ ...task, mustDo: !task.mustDo }));
+/** Steps a task through its importance: normal, then must do, then super important, then back to normal. */
+export function cycleImportance(id: string) {
+  changeTask(id, (task) =>
+    task.superImportant
+      ? { ...task, mustDo: false, superImportant: false }
+      : task.mustDo
+        ? { ...task, superImportant: true }
+        : { ...task, mustDo: true },
+  );
 }
 
 export function moveTask(id: string, day: string, moved: boolean) {
@@ -586,8 +593,11 @@ export function dismissInstallTip() {
 
 /* Things worked out from the saved data */
 
+/** 2 for super important, 1 for must do, 0 otherwise. */
+const importance = (task: Task) => (task.superImportant ? 2 : task.mustDo ? 1 : 0);
+
 const byCreated = (a: Task, b: Task) =>
-  Number(b.first) - Number(a.first) || Number(Boolean(b.mustDo)) - Number(Boolean(a.mustDo)) || a.createdAt.localeCompare(b.createdAt);
+  Number(b.first) - Number(a.first) || importance(b) - importance(a) || a.createdAt.localeCompare(b.createdAt);
 
 /** Today's tasks, plus anything from earlier days that is unfinished or was finished today. */
 export function tasksForToday(tasks: Task[], current: Date) {

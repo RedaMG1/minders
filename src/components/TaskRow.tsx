@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { deleteTask, toggleMustDo, toggleOnHold, toggleTask, useApp } from "@/lib/store";
+import { cycleImportance, deleteTask, toggleOnHold, toggleTask, useApp } from "@/lib/store";
 import { TaskEditSheet } from "./TaskEditSheet";
 import { TaskTimeSheet } from "./TaskTimeSheet";
 import type { Task } from "@/lib/types";
@@ -29,10 +29,14 @@ export function TaskRow({ task, tag, actions }: TaskRowProps) {
   const title = useTaskTitle(task);
   const onHold = Boolean(task.onHold) && !task.done;
   const canTime = !task.done && !onHold;
+  // Done and on hold tasks show no importance.
+  const highlighted = !task.done && !onHold;
+  const superImportant = highlighted && Boolean(task.superImportant);
+  const mustDo = highlighted && Boolean(task.mustDo) && !superImportant;
 
   return (
     <div
-      className={["task-row", task.moduleId && "module-task", task.mustDo && !task.done && !onHold && "must-do", onHold && "on-hold"]
+      className={["task-row", task.moduleId && "module-task", mustDo && "must-do", superImportant && "super-important", onHold && "on-hold"]
         .filter(Boolean)
         .join(" ")}
     >
@@ -69,10 +73,17 @@ export function TaskRow({ task, tag, actions }: TaskRowProps) {
               {task.remindTime}
             </span>
           )}
-          {task.mustDo && !task.done && !onHold && (
+          {mustDo && (
             <span className="tag must-tag">
               <Icon name="bolt" small />
               Must do
+            </span>
+          )}
+          {superImportant && (
+            <span className="tag super-tag">
+              <Icon name="bolt" small />
+              <Icon name="bolt" small />
+              Super important
             </span>
           )}
           {task.moduleId && (
@@ -110,11 +121,17 @@ export function TaskRow({ task, tag, actions }: TaskRowProps) {
         )}
         {!task.done && !onHold && (
           <button
-            className={task.mustDo ? "row-btn must-btn on" : "row-btn must-btn"}
+            className={superImportant ? "row-btn must-btn on super" : mustDo ? "row-btn must-btn on" : "row-btn must-btn"}
             type="button"
-            aria-label={task.mustDo ? `${title} is a must do. Tap to clear` : `Mark ${title} as a must do`}
-            aria-pressed={Boolean(task.mustDo)}
-            onClick={() => toggleMustDo(task.id)}
+            aria-label={
+              superImportant
+                ? `${title} is super important. Tap to clear`
+                : mustDo
+                  ? `${title} is a must do. Tap to make it super important`
+                  : `Mark ${title} as a must do`
+            }
+            aria-pressed={mustDo || superImportant}
+            onClick={() => cycleImportance(task.id)}
           >
             <Icon name="bolt" />
           </button>

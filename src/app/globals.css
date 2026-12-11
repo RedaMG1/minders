@@ -766,3 +766,10 @@ select.text-field { appearance: auto; }
 .budget-expected b { color: var(--ink-soft); }
 .total-expected { opacity: 0.85; }
 .row-expected { color: var(--ink-soft); }
+
+/* Super important: a step above must do */
+.task-row.super-important { margin: 3px -10px; padding-inline: 10px 0; border-bottom-color: transparent; border-radius: 14px; background: color-mix(in srgb, var(--ember) 30%, transparent); box-shadow: inset 5px 0 0 var(--ember), 0 0 0 1.5px var(--ember); }
+.task-row.super-important .task-text { font-weight: 800; }
+.tag.super-tag { gap: 0; background: var(--ember); color: #fff; text-transform: uppercase; letter-spacing: 0.03em; }
+.tag.super-tag .i + .i { margin-left: -4px; margin-right: 3px; }
+.must-btn.super { color: #fff; background: radial-gradient(circle, var(--ember) 0 17px, transparent 18px); }
