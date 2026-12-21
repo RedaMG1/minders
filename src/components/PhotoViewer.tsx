@@ -1,15 +1,26 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useApp } from "@/lib/store";
 import type { NotePhoto } from "@/lib/types";
 import { Icon } from "./Icon";
+import { PhotoDeleteConfirm } from "./PhotoDeleteConfirm";
 import { usePhotoSteps, usePhotoUrl } from "./PhotoCarousel";
 
 /** Photos shown full screen, one at a time. Arrows, swipes and ←/→ move; the button or Escape closes. */
-export function PhotoViewer({ photos, start, onClose }: { photos: NotePhoto[]; start: number; onClose: () => void }) {
+export function PhotoViewer({ photos: given, start, onClose }: { photos: NotePhoto[]; start: number; onClose: () => void }) {
+  const app = useApp();
+  const [removing, setRemoving] = useState<NotePhoto | null>(null);
+  // Only photos still saved: one deleted here leaves, and its neighbour shows.
+  const photos = app ? given.filter((photo) => app.state.photos.some((saved) => saved.id === photo.id)) : given;
   const { index, step, swipe } = usePhotoSteps(photos.map((photo) => photo.id), start);
+  const empty = Boolean(app) && photos.length === 0;
   const { src } = usePhotoUrl(photos[index]);
   const many = photos.length > 1;
+
+  useEffect(() => {
+    if (empty) onClose();
+  }, [empty, onClose]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -43,6 +54,15 @@ export function PhotoViewer({ photos, start, onClose }: { photos: NotePhoto[]; s
       <button className="icon-btn viewer-close" type="button" aria-label="Close" onClick={onClose}>
         <Icon name="x" />
       </button>
+      <button className="viewer-delete" type="button" aria-label="Delete photo" onClick={() => setRemoving(photos[index])}>
+        <Icon name="trash" small />
+        Delete
+      </button>
+      {removing && (
+        <div className="viewer-confirm">
+          <PhotoDeleteConfirm photo={removing} dark onDone={() => setRemoving(null)} />
+        </div>
+      )}
     </div>
   );
 }

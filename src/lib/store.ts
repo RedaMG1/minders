@@ -332,6 +332,26 @@ export function saveNote(note: Note) {
   });
 }
 
+/** Moves a checklist item from one note to another, keeping whether it's done. It goes at the end. */
+export function moveChecklistItem(fromId: string, itemId: string, toId: string) {
+  const notes = getState().notes;
+  const from = notes.find((note) => note.id === fromId);
+  const to = notes.find((note) => note.id === toId);
+  const item = from?.items.find((entry) => entry.id === itemId);
+  if (!from || !to || !item || fromId === toId) return;
+  const stamp = new Date().toISOString();
+  commit((data) => ({
+    ...data,
+    notes: data.notes.map((note) =>
+      note.id === fromId
+        ? { ...note, items: note.items.filter((entry) => entry.id !== itemId), picked: note.picked?.filter((id) => id !== itemId), updatedAt: stamp }
+        : note.id === toId
+          ? { ...note, items: [...note.items, item], updatedAt: stamp }
+          : note,
+    ),
+  }));
+}
+
 /**
  * Adds an uploaded photo to its note. A draft note (never saved) is saved along with it. If the note was
  * saved but has been deleted since the upload started, the photo is dropped and its file deleted.
@@ -605,6 +625,12 @@ export function tasksForToday(tasks: Task[], current: Date) {
   return tasks
     .filter((task) => task.day === today || (task.day < today && (!task.done || doneDay(task) === today)))
     .sort(byCreated);
+}
+
+/** Unfinished tasks planned after tomorrow, soonest first. */
+export function tasksForLater(tasks: Task[], current: Date) {
+  const tomorrow = dayKey(addDays(current, 1));
+  return tasks.filter((task) => task.day > tomorrow && !task.done).sort((a, b) => a.day.localeCompare(b.day) || byCreated(a, b));
 }
 
 export function tasksForTomorrow(tasks: Task[], current: Date) {

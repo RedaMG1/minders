@@ -773,3 +773,11 @@ select.text-field { appearance: auto; }
 .tag.super-tag { gap: 0; background: var(--ember); color: #fff; text-transform: uppercase; letter-spacing: 0.03em; }
 .tag.super-tag .i + .i { margin-left: -4px; margin-right: 3px; }
 .must-btn.super { color: #fff; background: radial-gradient(circle, var(--ember) 0 17px, transparent 18px); }
+
+/* Deleting photos */
+.carousel-frame .photo-remove { width: 36px; height: 36px; }
+.photo-confirm { margin-bottom: 8px; padding: 14px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); }
+.viewer-delete { position: absolute; top: max(var(--safe-top, 0px), 16px); left: 16px; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 14px; font-weight: 600; }
+.viewer-confirm { position: absolute; inset: auto 16px max(var(--safe-bottom, 0px), 56px); display: grid; }
+.photo-confirm.dark { background: #1f1f22; border-color: rgba(255, 255, 255, 0.18); color: #fff; }
+.photo-confirm.dark .ghost { color: #fff; }

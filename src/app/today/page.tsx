@@ -6,7 +6,7 @@ import { QuickAdd } from "@/components/QuickAdd";
 import { SunArc } from "@/components/SunArc";
 import { TabBar } from "@/components/TabBar";
 import { TaskRow } from "@/components/TaskRow";
-import { addDays, clock, dayKey, dayMonthLong, relativeDay, timeUntil, weekdayLong } from "@/lib/dates";
+import { addDays, clock, dayKey, dayMonthLong, relativeDay, repeatLabel, timeUntil, weekdayLong } from "@/lib/dates";
 import { moveTask, moveTasks, showMessage, tasksForToday, todaysReminderRows, useApp } from "@/lib/store";
 
 export default function TodayPage() {
@@ -51,6 +51,7 @@ export default function TodayPage() {
                 <b>{next.reminder.title}</b>
                 <small>
                   {clock(next.at)}, {timeUntil(next.at, now)}
+                  {next.reminder.repeat !== "none" && ` · ${repeatLabel(next.reminder.repeat, next.at)}`}
                 </small>
               </div>
             </div>

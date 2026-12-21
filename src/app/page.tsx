@@ -7,7 +7,7 @@ import { BackupButton } from "@/components/BackupButton";
 import { Icon, ModuleIcon } from "@/components/Icon";
 import { ModuleSheet } from "@/components/ModuleSheet";
 import { TabBar } from "@/components/TabBar";
-import { clock, dayKey, dayMonthLong, weekdayLong, whenLabel } from "@/lib/dates";
+import { clock, dayKey, dayMonthLong, reminderWhen, weekdayLong, whenLabel } from "@/lib/dates";
 import {
   dismissInstallTip,
   tasksForToday,
@@ -149,12 +149,12 @@ export default function HomePage() {
           <div className="coming">
             <p className="section-label">Coming up</p>
             {upcoming.slice(0, COMING_UP_COUNT).map((reminder) => (
-              <Link className="coming-row" href={`/module?id=${reminder.moduleId}`} key={reminder.id}>
+              <Link className="coming-row" href={reminder.moduleId ? `/module?id=${reminder.moduleId}` : "/reminders"} key={reminder.id}>
                 <span>
                   <b>{reminder.title}</b>
                   <small>{state.modules.find((module) => module.id === reminder.moduleId)?.name}</small>
                 </span>
-                <span className="at">{whenLabel(new Date(reminder.at), now)}</span>
+                <span className="at">{reminderWhen(new Date(reminder.at), reminder.repeat, now)}</span>
               </Link>
             ))}
           </div>

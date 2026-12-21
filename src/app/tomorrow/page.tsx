@@ -8,8 +8,8 @@ import { QuickAdd } from "@/components/QuickAdd";
 import { TaskEditSheet } from "@/components/TaskEditSheet";
 import { TabBar } from "@/components/TabBar";
 import { PeekButton, TaskRow, useTaskTitle } from "@/components/TaskRow";
-import { addDays, dayKey, dayMonthLong, weekdayLong } from "@/lib/dates";
-import { moveTask, setFirstTask, tasksForTomorrow, toggleTask, useApp } from "@/lib/store";
+import { addDays, dayKey, dayMonthLong, shortDate, weekdayLong } from "@/lib/dates";
+import { moveTask, setFirstTask, tasksForLater, tasksForTomorrow, toggleTask, useApp } from "@/lib/store";
 import type { Task } from "@/lib/types";
 
 function FirstThing({ task }: { task: Task }) {
@@ -63,6 +63,7 @@ export default function TomorrowPage() {
   const first = tasks.find((task) => task.first);
   const others = tasks.filter((task) => !task.first && !task.onHold);
   const onHold = tasks.filter((task) => task.onHold && !task.done);
+  const later = tasksForLater(state.tasks, now);
 
   return (
     <div className="screen night">
@@ -125,6 +126,11 @@ export default function TomorrowPage() {
         {onHold.length > 0 && <p className="section-label">On hold</p>}
         {onHold.map((task) => (
           <TaskRow key={task.id} task={task} />
+        ))}
+
+        {later.length > 0 && <p className="section-label">Later</p>}
+        {later.map((task) => (
+          <TaskRow key={task.id} task={task} tag={shortDate(new Date(`${task.day}T12:00`))} />
         ))}
 
         <button className="move-all" type="button" onClick={() => setPicking(true)}>

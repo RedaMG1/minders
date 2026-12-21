@@ -71,7 +71,7 @@ export function ReminderSheet({ moduleId, moduleName, reminder, now, onClose }: 
   ];
 
   return (
-    <Sheet title={reminder ? "Edit reminder" : `New reminder in ${moduleName}`} onClose={onClose} onSubmit={submit}>
+    <Sheet title={reminder ? "Edit reminder" : moduleName ? `New reminder in ${moduleName}` : "New reminder"} onClose={onClose} onSubmit={submit}>
       <label className="field">
         <span>Remind me to</span>
         <input

@@ -100,8 +100,8 @@ export function PhotoCarousel({ photos, noteNames, onOpen, onRemove }: PhotoCaro
           </>
         )}
         {onRemove && (
-          <button className="photo-remove" type="button" aria-label="Remove photo" onClick={() => onRemove(photo)}>
-            <Icon name="x" small />
+          <button className="photo-remove" type="button" aria-label="Delete photo" onClick={() => onRemove(photo)}>
+            <Icon name="trash" small />
           </button>
         )}
       </div>

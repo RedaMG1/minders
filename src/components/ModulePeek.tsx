@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { whenLabel } from "@/lib/dates";
+import { reminderWhen } from "@/lib/dates";
 import { toggleNoteItem, useApp } from "@/lib/store";
 import { Icon } from "./Icon";
 
@@ -68,7 +68,7 @@ export function ModulePeek({ moduleId }: { moduleId: string }) {
           <div className="peek-reminder" key={reminder.id}>
             <Icon name="bell" small />
             <span>{reminder.title}</span>
-            <small>{reminder.firedAt ? "Sent" : whenLabel(new Date(reminder.at), now)}</small>
+            <small>{reminder.firedAt ? "Sent" : reminderWhen(new Date(reminder.at), reminder.repeat, now)}</small>
           </div>
         ))}
 

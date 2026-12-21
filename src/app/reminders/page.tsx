@@ -11,6 +11,7 @@ import { todaysReminderRows, upcomingReminders, useApp, type ReminderRow } from 
 export default function RemindersPage() {
   const app = useApp();
   const [openId, setOpenId] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   if (!app) return <div className="screen" />;
 
   const { state, now } = app;
@@ -38,12 +39,16 @@ export default function RemindersPage() {
       <div className="status" />
       <div className="page-head">
         <h1 className="day-title">All reminders</h1>
+        {/* A reminder doesn't need a module: one made here stands on its own. */}
+        <button className="icon-btn" type="button" aria-label="New reminder" onClick={() => setAdding(true)}>
+          <Icon name="plus" />
+        </button>
       </div>
       <div className="scroll reminder-list">
         {groups.every((group) => group.rows.length === 0) && (
           <p className="empty">
             <b>No reminders yet</b>
-            Create a reminders module on Home, then add your reminders inside it.
+            Tap the plus button to add one. You can also keep reminders together in a module on Home.
           </p>
         )}
         {groups
@@ -67,6 +72,7 @@ export default function RemindersPage() {
           ))}
       </div>
       <TabBar />
+      {adding && <ReminderSheet moduleId="" moduleName="" now={now} onClose={() => setAdding(false)} />}
       {open && (
         <ReminderSheet
           key={open.id}

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Icon, ModuleIcon } from "@/components/Icon";
 import { PhotoCarousel } from "@/components/PhotoCarousel";
+import { PhotoDeleteConfirm } from "@/components/PhotoDeleteConfirm";
 import { PhotoViewer } from "@/components/PhotoViewer";
 import { ModuleSheet } from "@/components/ModuleSheet";
 import { ReminderRowButton } from "@/components/ReminderRowButton";
@@ -13,7 +14,7 @@ import { TabBar } from "@/components/TabBar";
 import { modulePhotos } from "@/lib/photos";
 import { addDays, relativeDay, shortDate } from "@/lib/dates";
 import { newId, upcomingReminders, useApp } from "@/lib/store";
-import type { AppState, Module } from "@/lib/types";
+import type { AppState, Module, NotePhoto } from "@/lib/types";
 
 type Filter = "all" | "pinned" | "lists" | "week";
 
@@ -27,13 +28,15 @@ const FILTERS: { value: Filter; label: string }[] = [
 /** The module's photos, big, with arrows; full screen stays inside this module. */
 function ModulePhotos({ module, state }: { module: Module; state: AppState }) {
   const [viewing, setViewing] = useState<number | null>(null);
+  const [removing, setRemoving] = useState<NotePhoto | null>(null);
   const photos = modulePhotos(state.photos, state.notes, module.id);
   if (!photos.length) return null;
   const noteNames = new Map(state.notes.map((note) => [note.id, note.title.trim() || "Untitled note"]));
   return (
     <section className="module-photos" aria-label="Photos">
       <p className="section-label">Photos</p>
-      <PhotoCarousel photos={photos} noteNames={noteNames} onOpen={setViewing} />
+      {removing && <PhotoDeleteConfirm photo={removing} onDone={() => setRemoving(null)} />}
+      <PhotoCarousel photos={photos} noteNames={noteNames} onOpen={setViewing} onRemove={setRemoving} />
       {viewing !== null && <PhotoViewer photos={photos} start={viewing} onClose={() => setViewing(null)} />}
     </section>
   );

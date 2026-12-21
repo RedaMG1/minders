@@ -84,6 +84,12 @@ export function repeatLabel(repeat: Repeat, at: Date) {
   return "";
 }
 
+/** When a reminder goes off and how it repeats, for example "Tomorrow, 08:00 · every day". */
+export function reminderWhen(at: Date, repeat: Repeat, now: Date) {
+  const again = repeatLabel(repeat, at);
+  return again ? `${whenLabel(at, now)} · ${again}` : whenLabel(at, now);
+}
+
 /** The first time after `now` that a repeating reminder should go off. */
 export function nextOccurrence(at: Date, repeat: Repeat, now: Date) {
   let count = 1;

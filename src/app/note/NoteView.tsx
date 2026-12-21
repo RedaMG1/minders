@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState, type ChangeEvent } from "react";
 import { AutoTextarea } from "@/components/AutoTextarea";
 import { Icon } from "@/components/Icon";
+import { MoveItemSheet } from "@/components/MoveItemSheet";
 import { NotePhotos } from "@/components/NotePhotos";
 import { addDays, clock, dayKey, relativeDay } from "@/lib/dates";
 import { uploadPhoto, visiblePhotos } from "@/lib/photos";
@@ -12,13 +13,16 @@ import { pickPool, pickRandom } from "@/lib/randomiser";
 import { addNotePhoto, addTask, deleteNote, newId, saveNote, showMessage, useApp } from "@/lib/store";
 import type { ChecklistItem, Note } from "@/lib/types";
 
-type EditorProps = { note: Note; moduleName: string; saved: boolean; now: Date; photoCount: number };
+type EditorProps = { note: Note; moduleName: string; saved: boolean; now: Date; photoCount: number; otherNotes: number };
 
-function Editor({ note, moduleName, saved, now, photoCount }: EditorProps) {
+function Editor({ note, moduleName, saved, now, photoCount, otherNotes }: EditorProps) {
   const router = useRouter();
   const [focusItem, setFocusItem] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [uploading, setUploading] = useState(0);
+  const [moving, setMoving] = useState<ChecklistItem | null>(null);
+  // An item can move to another note in this module once this note is saved.
+  const canMove = saved && otherNotes > 0;
   const photoInput = useRef<HTMLInputElement>(null);
 
   const update = (change: Partial<Note>) => saveNote({ ...note, ...change });
@@ -156,6 +160,11 @@ function Editor({ note, moduleName, saved, now, photoCount }: EditorProps) {
                     }}
                   />
                 </span>
+                {canMove && (
+                  <button className="row-btn" type="button" aria-label={`Move ${item.text || "item"} to another note`} onClick={() => setMoving(item)}>
+                    <Icon name="forward" />
+                  </button>
+                )}
                 <button
                   className="row-btn"
                   type="button"
@@ -205,6 +214,7 @@ function Editor({ note, moduleName, saved, now, photoCount }: EditorProps) {
           <Icon name="camera" />
         </button>
         <input ref={photoInput} id="photo-input" type="file" accept="image/*" multiple hidden onChange={addPhotos} />
+        {moving && <MoveItemSheet note={note} item={moving} onClose={() => setMoving(null)} />}
         <button className="send" type="button" disabled={!hasContent} onClick={addToTomorrow}>
           <Icon name="moon" small />
           Add to tomorrow
@@ -258,6 +268,7 @@ export function NoteView() {
       saved={Boolean(existing)}
       now={now}
       photoCount={visiblePhotos(state.photos, note.id).length}
+      otherNotes={state.notes.filter((other) => other.moduleId === owner.id && other.id !== note.id).length}
     />
   );
 }

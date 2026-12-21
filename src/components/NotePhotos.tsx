@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { modulePhotos, visiblePhotos } from "@/lib/photos";
-import { removeNotePhoto, useApp } from "@/lib/store";
+import { useApp } from "@/lib/store";
 import type { Note, NotePhoto } from "@/lib/types";
 import { PhotoCarousel } from "./PhotoCarousel";
+import { PhotoDeleteConfirm } from "./PhotoDeleteConfirm";
 import { PhotoViewer } from "./PhotoViewer";
 
 /** The account's own photos in a note, shown big. Full screen goes through the whole module's photos. */
@@ -24,24 +25,7 @@ export function NotePhotos({ note, uploading }: { note: Note; uploading: number 
 
   return (
     <div className="note-photos">
-      {removing && (
-        <div className="confirm">
-          <p>Remove this photo? You can&apos;t undo this.</p>
-          <button
-            className="danger solid"
-            type="button"
-            onClick={() => {
-              removeNotePhoto(removing);
-              setRemoving(null);
-            }}
-          >
-            Remove
-          </button>
-          <button className="ghost" type="button" onClick={() => setRemoving(null)}>
-            Keep photo
-          </button>
-        </div>
-      )}
+      {removing && <PhotoDeleteConfirm photo={removing} onDone={() => setRemoving(null)} />}
       {photos.length > 0 && <PhotoCarousel photos={photos} onOpen={open} onRemove={setRemoving} />}
       {uploading > 0 && (
         <p className="photo-adding" role="status">
