@@ -7,6 +7,7 @@ import { AutoTextarea } from "@/components/AutoTextarea";
 import { Icon } from "@/components/Icon";
 import { MoveItemSheet } from "@/components/MoveItemSheet";
 import { NotePhotos } from "@/components/NotePhotos";
+import { RandomSheet } from "@/components/RandomSheet";
 import { addDays, clock, dayKey, relativeDay } from "@/lib/dates";
 import { uploadPhoto, visiblePhotos } from "@/lib/photos";
 import { pickPool, pickRandom } from "@/lib/randomiser";
@@ -20,6 +21,7 @@ function Editor({ note, moduleName, saved, now, photoCount, otherNotes }: Editor
   const [focusItem, setFocusItem] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [uploading, setUploading] = useState(0);
+  const [customising, setCustomising] = useState(false);
   const [moving, setMoving] = useState<ChecklistItem | null>(null);
   // An item can move to another note in this module once this note is saved.
   const canMove = saved && otherNotes > 0;
@@ -190,6 +192,9 @@ function Editor({ note, moduleName, saved, now, photoCount, otherNotes }: Editor
                   <Icon name="shuffle" small />
                   Randomiser
                 </button>
+                <button className="ghost random-more" type="button" onClick={() => setCustomising(true)}>
+                  Choose how many
+                </button>
                 {picked.length > 0 && (
                   <>
                     <span className="randomiser-note" role="status">
@@ -214,6 +219,7 @@ function Editor({ note, moduleName, saved, now, photoCount, otherNotes }: Editor
           <Icon name="camera" />
         </button>
         <input ref={photoInput} id="photo-input" type="file" accept="image/*" multiple hidden onChange={addPhotos} />
+        {customising && <RandomSheet onClose={() => setCustomising(false)} />}
         {moving && <MoveItemSheet note={note} item={moving} onClose={() => setMoving(null)} />}
         <button className="send" type="button" disabled={!hasContent} onClick={addToTomorrow}>
           <Icon name="moon" small />

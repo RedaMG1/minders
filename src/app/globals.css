@@ -781,3 +781,14 @@ select.text-field { appearance: auto; }
 .viewer-confirm { position: absolute; inset: auto 16px max(var(--safe-bottom, 0px), 56px); display: grid; }
 .photo-confirm.dark { background: #1f1f22; border-color: rgba(255, 255, 255, 0.18); color: #fff; }
 .photo-confirm.dark .ghost { color: #fff; }
+
+/* Random pick: a number for each module */
+.stepper { display: flex; align-items: center; gap: 2px; flex: none; }
+.stepper button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; font-size: 22px; font-weight: 600; line-height: 1; }
+.stepper button:disabled { opacity: 0.35; }
+.random-count { min-width: 30px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+.random-result { display: grid; gap: 12px; }
+.random-result ul { display: grid; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.random-result li { padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--accent-deep) 14%, transparent); font-weight: 600; overflow-wrap: anywhere; }
+.random-plan { display: flex; flex-wrap: wrap; gap: 8px; }
+.randomiser .random-more { margin-left: 0; }

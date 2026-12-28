@@ -6,6 +6,7 @@ import { AccountCard } from "@/components/AccountCard";
 import { BackupButton } from "@/components/BackupButton";
 import { Icon, ModuleIcon } from "@/components/Icon";
 import { ModuleSheet } from "@/components/ModuleSheet";
+import { RandomSheet } from "@/components/RandomSheet";
 import { TabBar } from "@/components/TabBar";
 import { clock, dayKey, dayMonthLong, reminderWhen, weekdayLong, whenLabel } from "@/lib/dates";
 import {
@@ -33,6 +34,7 @@ export default function HomePage() {
   const app = useApp();
   const syncStatus = useSyncStatus();
   const [creating, setCreating] = useState(false);
+  const [picking, setPicking] = useState(false);
   if (!app) return <div className="screen" />;
 
   const { state, now } = app;
@@ -145,6 +147,13 @@ export default function HomePage() {
           </button>
         </div>
 
+        {state.notes.some((note) => note.items.some((item) => item.text.trim())) && (
+          <button className="move-all" type="button" onClick={() => setPicking(true)}>
+            <Icon name="shuffle" small />
+            Random pick
+          </button>
+        )}
+
         {upcoming.length > 0 && (
           <div className="coming">
             <p className="section-label">Coming up</p>
@@ -172,6 +181,7 @@ export default function HomePage() {
 
       <TabBar />
       {creating && <ModuleSheet onClose={() => setCreating(false)} />}
+      {picking && <RandomSheet onClose={() => setPicking(false)} />}
     </div>
   );
 }

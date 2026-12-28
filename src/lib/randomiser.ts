@@ -20,10 +20,10 @@ function shuffled<T>(list: T[]) {
   return copy;
 }
 
-/** Picks up to three items at random, avoiding the same set as last time when there are other choices. */
-export function pickRandom(items: ChecklistItem[], previous: string[] = []) {
+/** Picks up to `max` items at random, three unless told otherwise, avoiding the same set as last time when there are other choices. */
+export function pickRandom(items: ChecklistItem[], previous: string[] = [], max = PICK_COUNT) {
   const pool = pickPool(items).map((item) => item.id);
-  const count = Math.min(PICK_COUNT, pool.length);
+  const count = Math.min(max, pool.length);
   const same = (pick: string[]) => pick.length === previous.length && pick.every((id) => previous.includes(id));
   let pick = shuffled(pool).slice(0, count);
   for (let tries = 0; tries < MAX_TRIES && pool.length > count && same(pick); tries++) {
