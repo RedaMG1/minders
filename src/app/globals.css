@@ -792,3 +792,13 @@ select.text-field { appearance: auto; }
 .random-result li { padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--accent-deep) 14%, transparent); font-weight: 600; overflow-wrap: anywhere; }
 .random-plan { display: flex; flex-wrap: wrap; gap: 8px; }
 .randomiser .random-more { margin-left: 0; }
+.random-source { flex-wrap: wrap; }
+.random-notes-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 20px; background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; font-size: 14px; font-weight: 600; }
+.random-notes-btn .i:last-child { transition: rotate 0.15s; }
+.random-notes-btn[aria-expanded="true"] .i:last-child { rotate: 90deg; }
+.random-notes { display: grid; flex-basis: 100%; }
+.random-notes label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px; cursor: pointer; }
+.random-notes input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent-deep); }
+.random-notes span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.random-notes small { flex: none; color: var(--module-soft); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .random-notes-btn .i:last-child { transition: none; } }

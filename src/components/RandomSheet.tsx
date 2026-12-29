@@ -4,12 +4,14 @@ import { useState } from "react";
 import { addDays, dayKey } from "@/lib/dates";
 import { pickPool, pickRandom } from "@/lib/randomiser";
 import { addTask, showMessage, useApp } from "@/lib/store";
-import type { ChecklistItem } from "@/lib/types";
+import type { ChecklistItem, Note } from "@/lib/types";
 import { Icon, ModuleIcon } from "./Icon";
 import { Sheet } from "./Sheet";
 
 /** How many to pick from each module, by module id. Remembered on this device only. */
 const COUNTS_KEY = "minders-random-counts";
+/** Ids of the notes left out, so a new note takes part by default. Remembered on this device only. */
+const SKIPPED_KEY = "minders-random-skipped";
 
 function readCounts(): Record<string, number> {
   try {
@@ -21,25 +23,42 @@ function readCounts(): Record<string, number> {
   }
 }
 
+function readSkipped(): string[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(SKIPPED_KEY) ?? "[]");
+    return Array.isArray(saved) ? saved.filter((id) => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+const hasItems = (note: Note) => note.items.some((item) => item.text.trim());
+
 type Pick = { moduleId: string; items: ChecklistItem[] };
 
-/** Picks list items at random, with a chosen number from each module, and can plan them for a day. */
+/** Picks list items at random, with a chosen number from each module and from the notes chosen in it, and can plan them for a day. */
 export function RandomSheet({ onClose }: { onClose: () => void }) {
   const app = useApp();
   const [counts, setCounts] = useState(readCounts);
+  const [skipped, setSkipped] = useState(readSkipped);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [picks, setPicks] = useState<Pick[]>([]);
   if (!app) return null;
   const { state } = app;
 
-  // Only modules with something to pick from, counting the list items of all their notes.
+  // Only modules with something to pick from. Items come from the notes that aren't left out.
   const sources = [...state.modules]
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     .map((module) => {
-      const items = state.notes.filter((note) => note.moduleId === module.id).flatMap((note) => note.items);
+      const notes = state.notes
+        .filter((note) => note.moduleId === module.id && hasItems(note))
+        .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt));
+      const chosen = notes.filter((note) => !skipped.includes(note.id));
+      const items = chosen.flatMap((note) => note.items);
       const size = pickPool(items).length;
-      return { module, items, size, count: Math.min(counts[module.id] ?? 0, size) };
+      return { module, notes, chosen, items, size, count: Math.min(counts[module.id] ?? 0, size) };
     })
-    .filter((source) => source.size > 0);
+    .filter((source) => source.notes.length > 0);
   const total = sources.reduce((sum, source) => sum + source.count, 0);
 
   function change(moduleId: string, count: number) {
@@ -48,6 +67,15 @@ export function RandomSheet({ onClose }: { onClose: () => void }) {
     setPicks([]);
     try {
       localStorage.setItem(COUNTS_KEY, JSON.stringify(next));
+    } catch {}
+  }
+
+  function toggleNote(noteId: string) {
+    const next = skipped.includes(noteId) ? skipped.filter((id) => id !== noteId) : [...skipped, noteId];
+    setSkipped(next);
+    setPicks([]);
+    try {
+      localStorage.setItem(SKIPPED_KEY, JSON.stringify(next));
     } catch {}
   }
 
@@ -89,8 +117,8 @@ export function RandomSheet({ onClose }: { onClose: () => void }) {
         <p className="field-hint">Choose how many to pick from each module.</p>
       )}
       <div className="pick-modules">
-        {sources.map(({ module, size, count }) => (
-          <div className={`pick-module t-${module.color}`} key={module.id}>
+        {sources.map(({ module, notes, chosen, size, count }) => (
+          <div className={`pick-module random-source t-${module.color}`} key={module.id}>
             <span className="tile">
               <ModuleIcon name={module.icon} />
             </span>
@@ -111,6 +139,33 @@ export function RandomSheet({ onClose }: { onClose: () => void }) {
                 +
               </button>
             </span>
+            {notes.length > 1 && (
+              <button
+                className="random-notes-btn"
+                type="button"
+                aria-label={`Choose notes in ${module.name}`}
+                aria-expanded={openId === module.id}
+                onClick={() => setOpenId(openId === module.id ? null : module.id)}
+              >
+                <Icon name="note" small />
+                {chosen.length === notes.length ? `All ${notes.length} notes` : `${chosen.length} of ${notes.length} notes`}
+                <Icon name="forward" small />
+              </button>
+            )}
+            {notes.length > 1 && openId === module.id && (
+              <div className="random-notes">
+                {notes.map((note) => {
+                  const title = note.title.trim() || "Untitled note";
+                  return (
+                    <label key={note.id}>
+                      <input type="checkbox" aria-label={`Pick from ${title}`} checked={!skipped.includes(note.id)} onChange={() => toggleNote(note.id)} />
+                      <span>{title}</span>
+                      <small>{note.items.filter((item) => item.text.trim() && !item.done).length} left</small>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
           </div>
         ))}
       </div>
